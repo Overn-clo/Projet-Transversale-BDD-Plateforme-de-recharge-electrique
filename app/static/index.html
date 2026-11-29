@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBANWATT - Portail de recharge</title>
+
+    <link rel="stylesheet" href="/static/index.css">
+    <script src="/static/script.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>URBANWATT</h1>
+        <p>Portail de gestion du réseau de recharge électrique</p>
+    </header>
+
+    <main>
+
+        <h2>Vue d'ensemble du réseau</h2>
+
+        <section class="stats">
+            <div class="card">
+                <h3>Stations</h3>
+                <div class="number" id="total-stations">...</div>
+            </div>
+
+            <div class="card">
+                <h3>Bornes</h3>
+                <div class="number" id="total-bornes">...</div>
+            </div>
+
+            <div class="card">
+                <h3>Bornes disponibles</h3>
+                <div class="number" id="bornes-disponibles">...</div>
+            </div>
+
+            <div class="card">
+                <h3>Incidents ouverts</h3>
+                <div class="number" id="incidents-ouverts">...</div>
+            </div>
+        </section>
+
+        <h2>Liste des stations</h2>
+
+        <div class="search">
+            <input
+                type="text"
+                id="filtre-ville"
+                placeholder="Rechercher une ville..."
+            >
+            <button id="btn-rechercher">Rechercher</button>
+        </div>
+
+        <p id="message" role="alert"></p>
+
+        <section id="stations">
+            Chargement des stations...
+        </section>
+
+        <h2>Détail des bornes</h2>
+
+        <section id="detail-bornes">
+            Sélectionnez une station pour afficher ses bornes.
+        </section>
+
+    </main>
+
+</body>
+</html>
