@@ -1,72 +1,67 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>URBANWATT - Portail de recharge</title>
-
+    <title>URBANWATT - Réseau de recharge</title>
     <link rel="stylesheet" href="/static/index.css">
-    <script src="/static/script.js" defer></script>
 </head>
-
 <body>
-
-    <header>
-        <h1>URBANWATT</h1>
-        <p>Portail de gestion du réseau de recharge électrique</p>
+    <header class="header">
+        <div class="logo">
+            <h1>URBANWATT</h1>
+            <p>Réseau de recharge électrique</p>
+        </div>
+        <span class="status">Réseau opérationnel</span>
     </header>
 
-    <main>
+    <main class="container">
+        <h2 class="titre-page">Tableau de bord</h2>
+        <p class="sous-titre">Suivi des stations de recharge du réseau.</p>
 
-        <h2>Vue d'ensemble du réseau</h2>
-
-        <section class="stats">
-            <div class="card">
-                <h3>Stations</h3>
-                <div class="number" id="total-stations">...</div>
+        <div class="stats">
+            <div class="stat">
+                <p>Stations</p>
+                <span id="total-stations">-</span>
             </div>
-
-            <div class="card">
-                <h3>Bornes</h3>
-                <div class="number" id="total-bornes">...</div>
+            <div class="stat">
+                <p>Bornes disponibles</p>
+                <span id="available-chargers">-</span>
             </div>
-
-            <div class="card">
-                <h3>Bornes disponibles</h3>
-                <div class="number" id="bornes-disponibles">...</div>
+            <div class="stat">
+                <p>Total des bornes</p>
+                <span id="total-sessions">-</span>
             </div>
-
-            <div class="card">
-                <h3>Incidents ouverts</h3>
-                <div class="number" id="incidents-ouverts">...</div>
+            <div class="stat">
+                <p>Incidents ouverts</p>
+                <span id="open-incidents">-</span>
             </div>
-        </section>
-
-        <h2>Liste des stations</h2>
-
-        <div class="search">
-            <input
-                type="text"
-                id="filtre-ville"
-                placeholder="Rechercher une ville..."
-            >
-            <button id="btn-rechercher">Rechercher</button>
         </div>
 
-        <p id="message" role="alert"></p>
+        <section class="bloc">
+            <div class="bloc-haut">
+                <h2>Liste des stations</h2>
+                <input id="city-search" type="search" placeholder="Rechercher une ville">
+            </div>
 
-        <section id="stations">
-            Chargement des stations...
+            <div id="stations-list">
+                <p>Chargement des stations...</p>
+            </div>
         </section>
 
-        <h2>Détail des bornes</h2>
-
-        <section id="detail-bornes">
-            Sélectionnez une station pour afficher ses bornes.
+        <section id="chargers-panel" class="bloc hidden">
+            <div class="bloc-haut">
+                <h2 id="chargers-title">Détail des bornes</h2>
+                <button id="close-chargers" class="btn btn-gris">Fermer</button>
+            </div>
+            <div id="chargers-list"></div>
         </section>
-
     </main>
 
+    <footer>
+        <p>URBANWATT - Projet gestion de recharge électrique</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
 </body>
 </html>

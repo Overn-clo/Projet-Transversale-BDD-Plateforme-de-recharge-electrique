@@ -1,144 +1,181 @@
-async function chargerStats() {
-    try {
-        const response = await fetch("/api/stats");
+const API_URL = "/api";
 
+async function loadStats() {
+    try {
+        const response = await fetch(API_URL + "/stats");
         if (!response.ok) {
-            throw new Error("Erreur statistiques");
+            throw new Error("Erreur stats");
         }
 
         const stats = await response.json();
 
-        document.getElementById("total-stations").textContent =
-            stats.total_stations;
-
-        document.getElementById("total-bornes").textContent =
-            stats.total_bornes;
-
-        document.getElementById("bornes-disponibles").textContent =
-            stats.bornes_disponibles;
-
-        document.getElementById("incidents-ouverts").textContent =
-            stats.incidents_ouverts;
-
+        document.getElementById("total-stations").textContent = stats.total_stations ?? "-";
+        document.getElementById("available-chargers").textContent = stats.bornes_disponibles ?? "-";
+        document.getElementById("total-sessions").textContent = stats.total_bornes ?? "-";
+        document.getElementById("open-incidents").textContent = stats.incidents_ouverts ?? "-";
     } catch (error) {
-        document.getElementById("message").textContent =
-            "Impossible de charger les statistiques.";
+        console.log(error);
     }
 }
 
-
-async function chargerStations() {
-    const ville = document.getElementById("filtre-ville").value.trim();
-
-    const url = ville
-        ? `/api/stations?ville=${encodeURIComponent(ville)}`
-        : "/api/stations";
-
-    const container = document.getElementById("stations");
-    const message = document.getElementById("message");
-
-    container.textContent = "Chargement...";
-    message.textContent = "";
+// Charger la liste des stations (avec filtre ville)
+async function loadStations(ville = "") {
+    const liste = document.getElementById("stations-list");
+    liste.innerHTML = "<p>Chargement des stations...</p>";
 
     try {
-        const response = await fetch(url);
+        let url = API_URL + "/stations";
+        if (ville != "") {
+            url += "?ville=" + encodeURIComponent(ville);
+        }
 
+        const response = await fetch(url);
         if (!response.ok) {
             throw new Error("Erreur stations");
         }
 
         const stations = await response.json();
+        liste.innerHTML = "";
 
-        container.replaceChildren();
-
-        if (stations.length === 0) {
-            container.textContent = "Aucune station trouvée.";
+        if (stations.length == 0) {
+            liste.innerHTML = "<p>Aucune station trouvée.</p>";
             return;
         }
 
-        stations.forEach(station => {
-            const card = document.createElement("div");
-            card.className = "card station";
+        for (let station of stations) {
+            const div = document.createElement("div");
+            div.className = "station";
 
-            const titre = document.createElement("h3");
-            titre.textContent = station.nom_station;
+            const infos = document.createElement("div");
 
-            const villeTexte = document.createElement("p");
-            villeTexte.textContent =
-                `${station.code_station} — ${station.ville}`;
+            const nom = document.createElement("h3");
+            nom.textContent = station.nom_station || station.code_station;
 
-            const compteurs = document.createElement("p");
-            compteurs.textContent =
-                `Bornes : ${station.total_bornes} | Disponibles : ${station.bornes_disponibles} | Maintenance : ${station.bornes_maintenance} | Hors service : ${station.bornes_hors_service}`;
+            const adresse = document.createElement("p");
+            adresse.textContent = station.adresse + ", " + station.ville;
+
+            const dispo = document.createElement("p");
+            dispo.className = "dispo";
+            dispo.textContent = (station.bornes_disponibles ?? 0) + " borne(s) disponible(s)";
+
+            infos.appendChild(nom);
+            infos.appendChild(adresse);
+            infos.appendChild(dispo);
 
             const bouton = document.createElement("button");
+            bouton.className = "btn btn-vert";
             bouton.textContent = "Voir les bornes";
-            bouton.onclick = () =>
-                chargerBornes(station.id_station);
+            bouton.onclick = function () {
+                loadChargers(station.id_station);
+            };
 
-            card.append(titre, villeTexte, compteurs, bouton);
-            container.appendChild(card);
-        });
-
+            div.appendChild(infos);
+            div.appendChild(bouton);
+            liste.appendChild(div);
+        }
     } catch (error) {
-        message.textContent =
-            "Impossible de charger les stations.";
-        container.textContent = "";
+        console.log(error);
+        liste.innerHTML = "<p>Erreur lors du chargement des stations.</p>";
     }
 }
 
+// Renvoie la classe CSS en fonction de l'état de la borne
+function getClasseEtat(etat) {
+    if (!etat) return "";
+    etat = etat.toLowerCase();
 
-async function chargerBornes(id) {
-    const container = document.getElementById("detail-bornes");
+    if (etat.includes("dispo")) return "etat-dispo";
+    if (etat.includes("occup") || etat.includes("charge")) return "etat-occupe";
+    if (etat.includes("hors") || etat.includes("panne") || etat.includes("maint")) return "etat-hs";
+    return "";
+}
 
-    container.textContent = "Chargement des bornes...";
+// Charger les bornes d'une station
+async function loadChargers(stationId) {
+    const panel = document.getElementById("chargers-panel");
+    const titre = document.getElementById("chargers-title");
+    const liste = document.getElementById("chargers-list");
+
+    panel.classList.remove("hidden");
+    titre.textContent = "Bornes de la station #" + stationId;
+    liste.innerHTML = "<p>Chargement des bornes...</p>";
 
     try {
-        const response = await fetch(`/api/stations/${id}/bornes`);
-
-        if (response.status === 404) {
-            throw new Error("Station introuvable.");
-        }
-
-        if (response.status === 503) {
-            throw new Error("Base de données temporairement indisponible.");
-        }
-
+        const response = await fetch(API_URL + "/stations/" + stationId + "/bornes");
         if (!response.ok) {
-            throw new Error("Erreur lors du chargement des bornes.");
+            throw new Error("Erreur bornes");
         }
 
-        const resultat = await response.json();
+        const data = await response.json();
+        const bornes = data.bornes || [];
 
-        container.replaceChildren();
+        if (data.station) {
+            titre.textContent = "Bornes de " + (data.station.nom_station || data.station.code_station);
+        }
 
-        const titre = document.createElement("h3");
-        titre.textContent = resultat.station.nom_station;
+        liste.innerHTML = "";
 
-        container.appendChild(titre);
-
-        if (resultat.bornes.length === 0) {
-            container.append("Aucune borne dans cette station.");
+        if (bornes.length == 0) {
+            liste.innerHTML = "<p>Aucune borne pour cette station.</p>";
             return;
         }
 
-        resultat.bornes.forEach(borne => {
-            const element = document.createElement("div");
-            element.className = "borne";
+        const table = document.createElement("table");
 
-            element.textContent =
-                `${borne.code_borne} — ${borne.puissance_kw} kW — ${borne.connecteur} — ${borne.etat}`;
+        // En-tête du tableau
+        const entete = document.createElement("tr");
+        const colonnes = ["Code borne", "Puissance", "Connecteur", "État"];
+        for (let col of colonnes) {
+            const th = document.createElement("th");
+            th.textContent = col;
+            entete.appendChild(th);
+        }
+        table.appendChild(entete);
 
-            container.appendChild(element);
-        });
+        // Une ligne par borne
+        for (let borne of bornes) {
+            const tr = document.createElement("tr");
 
+            const tdCode = document.createElement("td");
+            tdCode.textContent = borne.code_borne;
+
+            const tdPuissance = document.createElement("td");
+            tdPuissance.textContent = borne.puissance_kw != null ? borne.puissance_kw + " kW" : "-";
+
+            const tdConnecteur = document.createElement("td");
+            tdConnecteur.textContent = borne.connecteur || "-";
+
+            const tdEtat = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "etat " + getClasseEtat(borne.etat);
+            badge.textContent = borne.etat || "-";
+            tdEtat.appendChild(badge);
+
+            tr.appendChild(tdCode);
+            tr.appendChild(tdPuissance);
+            tr.appendChild(tdConnecteur);
+            tr.appendChild(tdEtat);
+            table.appendChild(tr);
+        }
+
+        liste.appendChild(table);
+        panel.scrollIntoView({ behavior: "smooth" });
     } catch (error) {
-        container.textContent = error.message;
+        console.log(error);
+        liste.innerHTML = "<p>Erreur lors du chargement des bornes.</p>";
     }
 }
 
-document.getElementById("btn-rechercher")
-    .addEventListener("click", chargerStations);
+// Recherche par ville
+document.getElementById("city-search").addEventListener("input", function (e) {
+    loadStations(e.target.value.trim());
+});
 
-chargerStats();
-chargerStations();
+// Bouton fermer
+document.getElementById("close-chargers").addEventListener("click", function () {
+    document.getElementById("chargers-panel").classList.add("hidden");
+});
+
+// Au chargement de la page
+loadStats();
+loadStations();

@@ -1,78 +1,211 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    background: #f3f6fa;
-    color: #243247;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f2f2f2;
+    color: #333;
 }
 
-header {
-    background: #173b63;
+.header {
+    background-color: #1e7e34;
     color: white;
-    padding: 25px 40px;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-header h1 {
-    margin: 0;
+.logo h1 {
+    font-size: 24px;
 }
 
-main {
-    padding: 30px 40px;
+.logo p {
+    font-size: 13px;
+    color: #d4edda;
+}
+
+.status {
+    background-color: white;
+    color: #1e7e34;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+.titre-page {
+    font-size: 26px;
+    margin-bottom: 5px;
+}
+
+.sous-titre {
+    color: #777;
+    margin-bottom: 25px;
 }
 
 .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 20px;
+    display: flex;
+    gap: 15px;
     margin-bottom: 30px;
 }
 
-.card {
-    background: white;
-    padding: 22px;
-    border-radius: 10px;
+.stat {
+    flex: 1;
+    background-color: white;
+    padding: 20px;
+    border-radius: 6px;
+    border-left: 5px solid #1e7e34;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.card h3 {
-    margin-top: 0;
-    color: #9bbdec;
+.stat p {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 10px;
 }
 
-.number {
+.stat span {
     font-size: 30px;
-    color: #aa7217;
+    font-weight: bold;
 }
 
-.station {
-    cursor: pointer;
-    margin-bottom: 12px;
+.bloc {
+    background-color: white;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 25px;
 }
 
-.borne {
-    padding: 12px;
-    margin: 8px 0;
-    background: #f1f5f9;
-}
-
-.search {
+.bloc-haut {
     display: flex;
-    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+.bloc-haut h2 {
+    font-size: 20px;
 }
 
 input {
-    padding: 9px;
-    border: 1px solid #cbd5e1;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 220px;
+    font-size: 14px;
 }
 
-button {
-    background: #1769aa;
-    color: white;
-    border: none;
-    padding: 9px 14px;
+input:focus {
+    border-color: #1e7e34;
+    outline: none;
+}
+
+.station {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border: 1px solid #ddd;
     border-radius: 5px;
-    cursor: pointer;
+    margin-bottom: 10px;
 }
 
-#message {
-    color: #b91c1c;
+.station:hover {
+    background-color: #f9f9f9;
+}
+
+.station h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.station p {
+    font-size: 14px;
+    color: #666;
+}
+
+.station .dispo {
+    color: #1e7e34;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-vert {
+    background-color: #1e7e34;
+    color: white;
+}
+
+.btn-gris {
+    background-color: #ddd;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+th {
+    background-color: #1e7e34;
+    color: white;
+}
+
+.etat {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.etat-dispo {
+    background-color: #d4edda;
+    color: #1e7e34;
+}
+
+.etat-occupe {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.etat-hs {
+    background-color: #f8d7da;
+    color: #a71d2a;
+}
+
+.hidden {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #888;
+    font-size: 13px;
 }
