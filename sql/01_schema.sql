@@ -125,7 +125,17 @@ CREATE TABLE paiements (
 -- 3. Optimisation par Indexation
 -- ============================================================================
 
+-- Index 1 : Évite un Seq Scan complet sur les 250 000 lignes de sessions_recharge
+-- lors des agrégations d'énergie maximale/moyenne par borne (Q05, Q12, Q15).
+CREATE INDEX idx_sessions_borne_statut_energie ON sessions_recharge(id_borne, statut, energie_kwh DESC);
 
+-- Index 2 : Optimise l'historique chronologique d'un véhicule et les fonctions
+-- de fenêtrage LAG() par véhicule (Q03, Q16).
+CREATE INDEX idx_sessions_vehicule_debut ON sessions_recharge(id_vehicule, debut_session DESC);
+
+-- Index 3 : Accélère l'endpoint API /api/stations/{id}/bornes et les calculs
+-- de disponibilité des bornes par station (Q11).
+CREATE INDEX idx_bornes_station_etat ON bornes(id_station, etat);
 
 -- ============================================================================
 -- 4. Attribution des droits stricts au rôle applicatif
