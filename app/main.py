@@ -19,7 +19,6 @@ load_dotenv(os.path.join(os.path.dirname(__file__), "..", "infra", ".env"))
 
 app = FastAPI(title="URBANWATT API")
 
-# Sert les fichiers du dossier app/static (CSS, JS, HTML)
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.isdir(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")

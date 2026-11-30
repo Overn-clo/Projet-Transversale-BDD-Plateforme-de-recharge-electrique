@@ -1,4 +1,3 @@
-
 async function chargerStats() {
     try {
         const response = await fetch("/api/stats");
@@ -138,14 +137,8 @@ async function chargerBornes(id) {
     }
 }
 
-
-// EVENEMENT DU BOUTON DE RECHERCHE
-
 document.getElementById("btn-rechercher")
     .addEventListener("click", chargerStations);
-
-
-// CHARGEMENT INITIAL
 
 chargerStats();
 chargerStations();
