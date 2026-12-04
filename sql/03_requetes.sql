@@ -1,5 +1,5 @@
 -- ==================================================================================================
--- PROJET URBANWATT - sql/03_requetes.sql (Questions 01 à 08 - Mathieu) (Questions 09 à 15 - Thomas)
+-- PROJET URBANWATT - sql/03_requetes.sql
 -- ==================================================================================================
 
 -- Q01 : Afficher les clients ayant réalisé au moins une session de recharge dans la station ST-LIL, sans doublon, avec leur nom et leur prénom.
@@ -220,3 +220,62 @@ JOIN sessions_recharge sr
    AND sr.statut = 'terminee'
    AND sr.energie_kwh = sm.energie_max
 ORDER BY st.code_station, b.code_borne;
+
+-- Q16 : Historique chronologique des sessions d'un véhicule (ville, station, borne, date)
+--Justification : l'immatriculation est dans vehicules, la ville dans stations, et il faut passer par bornes pour relier la session à la station. Ce sont des JOIN internes, car une session a toujours un véhicule et une borne. ORDER BY ... ASC donne l'ordre chronologique.
+WITH params AS (SELECT 'ESSAI-0007'::varchar AS immat)
+SELECT st.ville, st.nom_station, b.code_borne, s.debut_session
+FROM params p
+JOIN vehicules v ON v.immatriculation = p.immat
+JOIN sessions_recharge s ON s.id_vehicule = v.id_vehicule
+JOIN bornes b ON b.id_borne = s.id_borne
+JOIN stations st ON st.id_station = b.id_station
+ORDER BY s.debut_session ASC;
+
+-- Q18 : Bornes ayant au moins 2 incidents, avec le nombre d'incidents et la date du plus récent
+--Justification : on regroupe les incidents par borne. HAVING filtre après le calcul du COUNT, alors que WHERE filtrerait avant et ne pourrait pas utiliser un compteur. MAX donne la date la plus récente.
+SELECT b.code_borne,
+       COUNT(i.id_incident)    AS nb_incidents,
+       MAX(i.date_signalement) AS dernier_incident
+FROM bornes b
+JOIN incidents i ON i.id_borne = b.id_borne
+GROUP BY b.id_borne, b.code_borne
+HAVING COUNT(i.id_incident) >= 2
+ORDER BY nb_incidents DESC, dernier_incident DESC;
+
+-- Q22 : Chiffre d'affaires encaissé par station (paiements acceptés uniquement), décroissant
+--Justification : le CA vient de paiements.montant_eur, pas de sessions_recharge.cout_eur, car un coût peut exister sans paiement accepté. C'est le piège « recharge, énergie, paiement » du sujet. Le filtre statut = 'accepte' est dans le ON pour que les stations sans paiement restent affichées, avec 0 grâce à COALESCE.
+SELECT st.code_station, st.nom_station,
+       COALESCE(SUM(p.montant_eur), 0) AS chiffre_affaires
+FROM stations st
+LEFT JOIN bornes b ON b.id_station = st.id_station
+LEFT JOIN sessions_recharge s ON s.id_borne = b.id_borne
+LEFT JOIN paiements p ON p.id_session = s.id_session AND p.statut = 'accepte'
+GROUP BY st.id_station, st.code_station, st.nom_station
+ORDER BY chiffre_affaires DESC;
+
+-- Q23 : Vrai/faux : un véhicule a-t-il déjà terminé une session dans une station donnée
+-- Justification : EXISTS renvoie directement true ou false, comme demandé, et s'arrête à la première ligne trouvée. Le filtre sur 'terminee' exclut les sessions interrompues et annulées.
+WITH params AS (SELECT 'ESSAI-0007'::varchar AS immat, 'ST-BOR'::varchar AS code_station)
+SELECT EXISTS (
+    SELECT 1 FROM params p
+    JOIN vehicules v ON v.immatriculation = p.immat
+    JOIN sessions_recharge s ON s.id_vehicule = v.id_vehicule
+    JOIN bornes b ON b.id_borne = s.id_borne
+    JOIN stations st ON st.id_station = b.id_station AND st.code_station = p.code_station
+    WHERE s.statut = 'terminee'
+) AS a_termine_session;
+
+-- Q24 : 10 sessions avec les montants de paiement accepté les plus élevés (client, véhicule, station)
+-- id_session est UNIQUE dans paiements, donc une session a au plus un paiement et il n'y a pas de doublons. On filtre sur les paiements acceptés, on trie par montant décroissant, et LIMIT 10 garde le top 10. Le id_paiement en second critère rend le résultat stable en cas d'égalité.
+SELECT s.id_session, p.montant_eur,
+       c.prenom, c.nom, v.immatriculation, st.nom_station
+FROM paiements p
+JOIN sessions_recharge s ON s.id_session  = p.id_session
+JOIN vehicules v ON v.id_vehicule = s.id_vehicule
+JOIN clients c ON c.id_client   = v.id_client
+JOIN bornes b ON b.id_borne    = s.id_borne
+JOIN stations st ON st.id_station = b.id_station
+WHERE p.statut = 'accepte'
+ORDER BY p.montant_eur DESC, p.id_paiement ASC
+LIMIT 10;
